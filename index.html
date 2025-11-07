@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verjährungsmanagement - AOK Sachsen-Anhalt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #00467F 0%, #0066B3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .phase-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .phase-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .phase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .phase-card.phase-1 {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .phase-card.phase-2 {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+
+        .phase-card.phase-3 {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+        }
+
+        .phase-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .phase-icon {
+            font-size: 1.5em;
+        }
+
+        .phase-card ul {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .phase-card li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .phase-card li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            color: #00467F;
+        }
+
+        .phase-card.phase-3 li:before {
+            color: white;
+        }
+
+        .interactive-section {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .interactive-section h2 {
+            color: #00467F;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .scenario-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-btn {
+            background: white;
+            border: 3px solid #00467F;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #00467F;
+        }
+
+        .scenario-btn:hover {
+            background: #00467F;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .scenario-btn.active {
+            background: #00467F;
+            color: white;
+        }
+
+        .decision-tree {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .decision-tree.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .decision-step {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f0f8ff;
+            border-left: 5px solid #00467F;
+            border-radius: 8px;
+        }
+
+        .decision-step h3 {
+            color: #00467F;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .decision-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #00467F;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            background: #0066B3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,70,127,0.3);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #E8F4E8 0%, #C8E6C9 100%);
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 3px solid #4CAF50;
+            display: none;
+        }
+
+        .result-box.active {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .result-box h3 {
+            color: #2E7D32;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .result-box .phase-badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .textbaustein {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-line;
+            border: 2px dashed #00467F;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00467F;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .copy-btn:hover {
+            background: #0066B3;
+        }
+
+        .copy-btn.copied {
+            background: #4CAF50;
+        }
+
+        .checklist {
+            background: #FFF8DC;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #FFD700;
+        }
+
+        .checklist h4 {
+            color: #B8860B;
+            margin-bottom: 10px;
+        }
+
+        .checklist label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checklist label:hover {
+            background: rgba(255,215,0,0.1);
+        }
+
+        .checklist input[type="checkbox"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .flowchart {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .flowchart-node {
+            background: #00467F;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px auto;
+            max-width: 400px;
+            font-weight: bold;
+        }
+
+        .flowchart-arrow {
+            color: #00467F;
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .flowchart-decision {
+            background: #FFD700;
+            color: #333;
+            padding: 20px;
+            border-radius: 50px;
+            margin: 10px auto;
+            max-width: 400px;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .reset-btn:hover {
+            background: #c82333;
+        }
+
+        footer {
+            background: #00467F;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .phase-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .decision-options {
+                flex-direction: column;
+            }
+
+            .option-btn {
+                width: 100%;
+            }
+        }
+
+        .highlight-box {
+            background: #E3F2FD;
+            border-left: 5px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight-box strong {
+            color: #1976D2;
+        }
+
+        .warning-box {
+            background: #FFF3E0;
+            border-left: 5px solid #FF9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box strong {
+            color: #F57C00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Verjährungsmanagement</h1>
+            <p>AOK Sachsen-Anhalt - Interaktives Schulungstool</p>
+        </header>
+
+        <div class="content">
+            <h2 style="color: #00467F; text-align: center; margin-bottom: 30px;">
+                Das 3-Phasen-System im Überblick
+            </h2>
+
+            <div class="phase-overview">
+                <div class="phase-card phase-1">
+                    <h3><span class="phase-icon">📝</span> Phase 1: Verjährungsverzicht</h3>
+                    <p><strong>Wann:</strong> Haftungsquote noch unklar</p>
+                    <ul>
+                        <li>Zeit für Aufklärung</li>
+                        <li>Keine Festlegung</li>
+                        <li>12 Monate Frist</li>
+                        <li>§ 202 BGB</li>
+                    </ul>
+                </div>
+
+                <div class="phase-card phase-2">
+                    <h3><span class="phase-icon">✅</span> Phase 2: Anerkenntnis</h3>
+                    <p><strong>Wann:</strong> Haftungsquote geklärt</p>
+                    <ul>
+                        <li>Vollstreckbarer Titel</li>
+                        <li>Keine Gerichtskosten</li>
+                        <li>Exakte Formulierung!</li>
+                        <li>§ 781 BPO</li>
+                    </ul>
+                </div>
+
+                <div class="phase-card phase-3">
+                    <h3><span class="phase-icon">⚖️</span> Phase 3: Rechtsprüfung</h3>
+                    <p><strong>Wann:</strong> Anerkenntnis verweigert</p>
+                    <ul>
+                        <li>Aktenauszug erstellen</li>
+                        <li>An Anwalt senden</li>
+                        <li>Prüfung abwarten</li>
+                        <li>Feststellungsklage</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>💡 KERNVORTEIL:</strong> Durch standardisierte Formulierungen wird automatisch an alles gedacht.
+                Kein Interpretationsspielraum, keine Fehlerquelle!
+            </div>
+
+            <!-- Interaktiver Bereich -->
+            <div class="interactive-section">
+                <h2>🎮 Interaktiver Durchlauf</h2>
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Wählen Sie ein Szenario und durchlaufen Sie den Entscheidungsprozess:
+                </p>
+
+                <div class="scenario-selector">
+                    <button class="scenario-btn" onclick="startScenario('unklarHaftung')">
+                        📋 Szenario 1:<br>Haftung unklar
+                    </button>
+                    <button class="scenario-btn" onclick="startScenario('haftungGeklärt')">
+                        ✅ Szenario 2:<br>Haftung geklärt
+                    </button>
+                    <button class="scenario-btn" onclick="startScenario('verweigerung')">
+                        ⚠️ Szenario 3:<br>Anerkenntnis verweigert
+                    </button>
+                    <button class="scenario-btn" onclick="startScenario('abweichung')">
+                        ❌ Szenario 4:<br>Formulierung abgewichen
+                    </button>
+                </div>
+
+                <!-- Entscheidungsbaum -->
+                <div id="decisionTree" class="decision-tree"></div>
+            </div>
+
+            <!-- Flowchart -->
+            <div class="flowchart">
+                <h2 style="color: #00467F; margin-bottom: 30px;">📊 Entscheidungsfluss</h2>
+
+                <div class="flowchart-node">Regressfall liegt vor</div>
+                <div class="flowchart-arrow">↓</div>
+                <div class="flowchart-decision">Ist die Haftungsquote geklärt?</div>
+                <div class="flowchart-arrow">↙ NEIN &nbsp;&nbsp;&nbsp; JA ↘</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; margin: 20px auto;">
+                    <div>
+                        <div class="flowchart-node" style="background: #FF6B6B;">
+                            PHASE 1<br>Verjährungsverzicht
+                        </div>
+                        <div class="flowchart-arrow">↓</div>
+                        <div style="font-size: 0.9em; padding: 10px;">
+                            Nach Klärung der Quote
+                        </div>
+                        <div class="flowchart-arrow">↓</div>
+                    </div>
+                    <div>
+                        <div class="flowchart-node" style="background: #4ECDC4;">
+                            PHASE 2<br>Anerkenntnis fordern
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flowchart-decision" style="max-width: 600px;">
+                    Gibt Gegenseite exaktes<br>Anerkenntnis ab?
+                </div>
+                <div class="flowchart-arrow">↙ NEIN &nbsp;&nbsp;&nbsp; JA ↘</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; margin: 20px auto;">
+                    <div>
+                        <div class="flowchart-node" style="background: #F7B731;">
+                            PHASE 3<br>Rechtsprüfung
+                        </div>
+                        <div class="flowchart-arrow">↓</div>
+                        <div class="flowchart-node" style="background: #5F27CD;">
+                            Feststellungsklage?
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flowchart-node" style="background: #26DE81;">
+                            ✓ VOLLSTRECKUNG
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ WICHTIG:</strong> Von der Standardformulierung in Phase 2 darf NICHT abgewichen werden!
+                Bei jeder Abweichung sofort Phase 3!
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>AOK Sachsen-Anhalt</strong></p>
+            <p>Verjährungsmanagement - Interaktives Schulungstool</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Stand: November 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Szenario-Daten
+        const scenarios = {
+            unklarHaftung: {
+                title: "📋 Szenario 1: Haftung ist unklar",
+                description: "Ein Reitunfall ist passiert. Die Haftungsfrage und die Quote sind noch nicht geklärt.",
+                steps: [
+                    {
+                        question: "Was ist die aktuelle Situation?",
+                        info: "Die Haftpflichtversicherung des Reitstalls bestreitet die Haftung. Es ist noch unklar, ob der Reiter selbst mitschuldig ist.",
+                        phase: null
+                    },
+                    {
+                        question: "Welche Phase wenden Sie an?",
+                        options: [
+                            { text: "Phase 1: Verjährungsverzicht", correct: true },
+                            { text: "Phase 2: Titelersetzendes Anerkenntnis", correct: false },
+                            { text: "Phase 3: Feststellungsklage", correct: false }
+                        ]
+                    }
+                ],
+                result: {
+                    phase: "Phase 1: Verjährungsverzicht",
+                    phaseClass: "phase-1",
+                    explanation: "Da die Haftungsquote noch nicht geklärt ist, nutzen Sie Phase 1. Der Verjährungsverzicht gibt Ihnen 12 Monate Zeit zur Aufklärung, ohne dass die Ansprüche verjähren.",
+                    textbaustein: `Sehr geehrte Damen und Herren,
+
+wir beziehen uns auf das Schadensereignis vom [TT.MM.JJJJ], Reitunfall.
+
+Da die Haftungsfrage derzeit noch nicht abschließend geklärt werden konnte, bitten wir um Abgabe eines Verjährungsverzichts.
+
+Hiermit verzichten wir gemäß § 202 BGB bis zum [TT.MM.JJJJ - 12 Monate ab heute] auf die Einrede der Verjährung für sämtliche Ansprüche aus dem genannten Schadensereignis.
+
+Dieser Verzicht steht unter dem Vorbehalt, dass innerhalb der Verzichtsfrist eine einvernehmliche Regelung zur Haftungsquote erzielt wird.
+
+Sollte bis zum Ablauf der Verzichtsfrist keine Einigung erfolgen, behalten wir uns die Geltendmachung unserer Ansprüche im vollen Umfang vor.
+
+Mit freundlichen Grüßen`,
+                    checklist: [
+                        "Datum des Schadensereignisses eingefügt",
+                        "Verzichtsfrist (12 Monate) eingetragen",
+                        "Aktenzeichen vermerkt",
+                        "Wiedervorlage vor Fristablauf gesetzt"
+                    ]
+                }
+            },
+            haftungGeklärt: {
+                title: "✅ Szenario 2: Haftung ist geklärt",
+                description: "Die Haftpflichtversicherung akzeptiert eine Quote von 75%. Die Schadenshöhe ist unstrittig.",
+                steps: [
+                    {
+                        question: "Was ist die aktuelle Situation?",
+                        info: "Die Gegenseite hat schriftlich bestätigt, dass sie eine Haftung von 75% anerkennt. Die Schadenshöhe von 5.430 Euro ist dokumentiert und wird nicht bestritten.",
+                        phase: null
+                    },
+                    {
+                        question: "Welche Phase wenden Sie an?",
+                        options: [
+                            { text: "Phase 1: Verjährungsverzicht", correct: false },
+                            { text: "Phase 2: Titelersetzendes Anerkenntnis", correct: true },
+                            { text: "Phase 3: Feststellungsklage", correct: false }
+                        ]
+                    }
+                ],
+                result: {
+                    phase: "Phase 2: Titelersetzendes Anerkenntnis",
+                    phaseClass: "phase-2",
+                    explanation: "Perfekt! Da die Haftungsquote geklärt ist und Einvernehmen besteht, fordern Sie nun das titelersetzende Anerkenntnis an. Wichtig: Nutzen Sie die EXAKTE Standardformulierung ohne jede Abweichung!",
+                    textbaustein: `Sehr geehrte Damen und Herren,
+
+bezüglich des Schadensereignisses vom [TT.MM.JJJJ] ist die Haftungsquote nunmehr geklärt.
+
+Zur Vermeidung eines gerichtlichen Verfahrens bitten wir um Abgabe des folgenden titelersetzenden Anerkenntnisses:
+
+───────────────────────────────────────
+
+Die [Name des Haftpflichtversicherers] erkennt hiermit an, dass sie der AOK Sachsen-Anhalt aufgrund des Schadensereignisses vom [TT.MM.JJJJ] zu 75% zum Ersatz der Behandlungskosten in Höhe von 5.430,00 Euro nebst Zinsen in Höhe von 5 Prozentpunkten über dem Basiszinssatz seit [TT.MM.JJJJ] verpflichtet ist.
+
+Die Anerkennung erfolgt gemäß § 781 BPO als titelersetzend.
+
+[Ort], [Datum]
+
+_________________________________
+[Unterschrift Haftpflichtversicherer]
+
+───────────────────────────────────────
+
+Wir bitten um Rücksendung des unterschriebenen Anerkenntnisses bis zum [TT.MM.JJJJ].
+
+Mit freundlichen Grüßen`,
+                    checklist: [
+                        "Exakte Standardformulierung verwendet",
+                        "Schadensdatum eingefügt",
+                        "Haftungsquote (75%) eingetragen",
+                        "Schadenshöhe (5.430,00 €) beziffert",
+                        "Zinsdatum vermerkt",
+                        "§ 781 BPO erwähnt",
+                        "KEINE Abweichungen vom Wortlaut"
+                    ]
+                }
+            },
+            verweigerung: {
+                title: "⚠️ Szenario 3: Anerkenntnis wird verweigert",
+                description: "Die Gegenseite weigert sich, das titelersetzende Anerkenntnis abzugeben, obwohl die Quote geklärt ist.",
+                steps: [
+                    {
+                        question: "Was ist die aktuelle Situation?",
+                        info: "Sie haben die Standardformulierung für das titelersetzende Anerkenntnis übersandt. Die Gegenseite antwortet: 'Wir erkennen die Forderung dem Grunde nach an, benötigen aber kein förmliches Anerkenntnis.'",
+                        phase: null
+                    },
+                    {
+                        question: "Wie reagieren Sie?",
+                        options: [
+                            { text: "Akzeptieren, da Anerkennung 'dem Grunde nach' ausreicht", correct: false },
+                            { text: "Phase 3: Fall zur rechtlichen Prüfung geben", correct: true },
+                            { text: "Nochmal freundlich nachfragen", correct: false }
+                        ]
+                    }
+                ],
+                result: {
+                    phase: "Phase 3: Rechtliche Prüfung & Klageerhebung",
+                    phaseClass: "phase-3",
+                    explanation: "Richtig! Bei Verweigerung des titelersetzenden Anerkenntnisses gehen Sie sofort in Phase 3. Ein Anerkenntnis 'dem Grunde nach' ist kein vollstreckbarer Titel nach § 781 BPO und reicht daher nicht aus.",
+                    textbaustein: `Sehr geehrter Herr [Name des Rechtsanwalts],
+
+im beigefügten Regressfall ist folgende Situation eingetreten:
+
+☑ Das titelersetzende Anerkenntnis wurde von der Gegenseite verweigert
+
+ECKDATEN DES FALLS:
+─────────────────────────────────────────────────────
+Schadensereignis:        [TT.MM.JJJJ]
+Geschädigter:            [Name]
+Schädiger:               [Name]
+Haftpflichtversicherer:  [Name]
+Haftungsquote:           75%
+Schadenshöhe:            5.430,00 Euro
+Unser Aktenzeichen:      [XXXXX]
+─────────────────────────────────────────────────────
+
+BISHERIGER VERLAUF:
+[Kurze chronologische Darstellung]
+
+UNSERE BITTE:
+Wir bitten um rechtliche Prüfung und Einschätzung, ob eine Feststellungsklage risikolos erhoben werden kann.
+
+Bitte teilen Sie uns Ihre Einschätzung nebst Kostenvoranschlag für eine Pauschale mit.
+
+Im Anhang übersenden wir Ihnen die vollständige Korrespondenz und alle relevanten Unterlagen.
+
+Mit freundlichen Grüßen`,
+                    checklist: [
+                        "Vollständige Korrespondenz beigefügt",
+                        "Medizinische Unterlagen beigefügt",
+                        "Haftungsbegründung dokumentiert",
+                        "Schadensberechnung erstellt",
+                        "Verjährungsstand geprüft"
+                    ]
+                }
+            },
+            abweichung: {
+                title: "❌ Szenario 4: Abweichung von der Formulierung",
+                description: "Die Gegenseite sendet ein Anerkenntnis, hat aber die Formulierung abgeändert.",
+                steps: [
+                    {
+                        question: "Was ist passiert?",
+                        info: "Die Gegenseite hat ein Anerkenntnis geschickt, aber geschrieben: 'Wir erkennen an, dass wir zu 75% für die Behandlungskosten aufkommen.' Der Hinweis auf § 781 BPO fehlt.",
+                        phase: null
+                    },
+                    {
+                        question: "Wie gehen Sie vor?",
+                        options: [
+                            { text: "Akzeptieren, da die Quote stimmt", correct: false },
+                            { text: "Zurückweisen und nochmals Standardformulierung fordern", correct: true },
+                            { text: "Bei der Versicherung anrufen und nachverhandeln", correct: false }
+                        ]
+                    },
+                    {
+                        question: "Die Gegenseite weicht erneut ab. Was nun?",
+                        options: [
+                            { text: "Phase 3: Fall zur rechtlichen Prüfung geben", correct: true },
+                            { text: "Es nochmal mit einer dritten Aufforderung versuchen", correct: false }
+                        ]
+                    }
+                ],
+                result: {
+                    phase: "Phase 3: Rechtliche Prüfung & Klageerhebung",
+                    phaseClass: "phase-3",
+                    explanation: "Absolut richtig! Bei jeder Abweichung von der Standardformulierung, auch wenn sie 'nur' § 781 BPO betrifft, MUSS in Phase 3 gegangen werden. Ohne § 781 BPO ist das Anerkenntnis nicht vollstreckbar! Keinerlei Kompromisse bei der Formulierung!",
+                    textbaustein: `Sehr geehrte Damen und Herren,
+
+wir nehmen Bezug auf unser Schreiben vom [TT.MM.JJJJ] und die dort geforderte Abgabe eines titelersetzenden Anerkenntnisses.
+
+Leider haben Sie uns ein von der Standardformulierung abweichendes Anerkenntnis übersandt. Ein solches können wir nicht akzeptieren.
+
+Wir bitten nochmals um Abgabe des Anerkenntnisses in der exakten Formulierung aus unserem Schreiben vom [TT.MM.JJJJ]. Von dieser Formulierung kann nicht abgewichen werden.
+
+Sollten Sie das standardisierte Anerkenntnis nicht bis zum [TT.MM.JJJJ] abgeben, werden wir den Fall zur rechtlichen Prüfung geben und gegebenenfalls Feststellungsklage erheben.
+
+Mit freundlichen Grüßen`,
+                    checklist: [
+                        "Abweichung dokumentiert",
+                        "Standardformulierung nochmals übersandt",
+                        "Frist gesetzt",
+                        "Bei erneuter Abweichung: sofort Phase 3"
+                    ]
+                }
+            }
+        };
+
+        let currentScenario = null;
+        let currentStep = 0;
+
+        function startScenario(scenarioId) {
+            currentScenario = scenarios[scenarioId];
+            currentStep = 0;
+
+            // Alle Buttons zurücksetzen
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const treeDiv = document.getElementById('decisionTree');
+            treeDiv.innerHTML = '';
+            treeDiv.classList.add('active');
+
+            showStep();
+        }
+
+        function showStep() {
+            const treeDiv = document.getElementById('decisionTree');
+            const scenario = currentScenario;
+            const step = scenario.steps[currentStep];
+
+            if (!step) {
+                showResult();
+                return;
+            }
+
+            let html = `
+                <div class="decision-step">
+                    <h3>${scenario.title}</h3>
+                    <p><strong>${step.question}</strong></p>
+                    ${step.info ? `<p style="margin-top: 15px; color: #666;">${step.info}</p>` : ''}
+            `;
+
+            if (step.options) {
+                html += '<div class="decision-options">';
+                step.options.forEach((option, index) => {
+                    html += `<button class="option-btn" onclick="selectOption(${index}, ${option.correct})">${option.text}</button>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<div class="decision-options"><button class="option-btn" onclick="nextStep()">Weiter →</button></div>';
+            }
+
+            html += '</div>';
+
+            treeDiv.innerHTML = html;
+        }
+
+        function selectOption(index, correct) {
+            if (correct) {
+                currentStep++;
+                showStep();
+            } else {
+                alert('❌ Nicht ganz richtig. Überlegen Sie nochmal: Welche Phase ist hier die richtige?');
+            }
+        }
+
+        function nextStep() {
+            currentStep++;
+            showStep();
+        }
+
+        function showResult() {
+            const treeDiv = document.getElementById('decisionTree');
+            const result = currentScenario.result;
+
+            let checklistHtml = '<div class="checklist"><h4>✓ Checkliste:</h4>';
+            result.checklist.forEach((item, index) => {
+                checklistHtml += `
+                    <label>
+                        <input type="checkbox" id="check-${index}">
+                        ${item}
+                    </label>
+                `;
+            });
+            checklistHtml += '</div>';
+
+            const html = `
+                <div class="result-box active">
+                    <h3>🎉 Richtig gelöst!</h3>
+                    <div class="phase-badge">${result.phase}</div>
+                    <p style="margin-bottom: 20px;"><strong>${result.explanation}</strong></p>
+
+                    <h4 style="margin-top: 25px; margin-bottom: 10px; color: #00467F;">📝 Textbaustein zum Kopieren:</h4>
+                    <div class="textbaustein" id="textbaustein-${Date.now()}">
+                        <button class="copy-btn" onclick="copyText(this)">📋 Kopieren</button>
+                        ${result.textbaustein}
+                    </div>
+
+                    ${checklistHtml}
+
+                    <button class="reset-btn" onclick="resetScenario()">🔄 Neues Szenario</button>
+                </div>
+            `;
+
+            treeDiv.innerHTML = html;
+        }
+
+        function copyText(button) {
+            const textbausteinDiv = button.parentElement;
+            const text = textbausteinDiv.textContent.replace('📋 Kopieren', '').trim();
+
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✓ Kopiert!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = '📋 Kopieren';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function resetScenario() {
+            const treeDiv = document.getElementById('decisionTree');
+            treeDiv.classList.remove('active');
+            treeDiv.innerHTML = '';
+
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            currentScenario = null;
+            currentStep = 0;
+        }
+
+        // Smooth Scrolling für bessere UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
